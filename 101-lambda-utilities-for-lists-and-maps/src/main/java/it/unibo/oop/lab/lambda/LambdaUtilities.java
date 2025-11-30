@@ -2,6 +2,7 @@ package it.unibo.oop.lab.lambda;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -12,9 +13,6 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static java.util.Collections.emptyList;
-import static java.util.Collections.emptyMap;
 
 /**
  * This class will contain four utility functions on lists and maps, of which the first one is provided as example.
@@ -64,7 +62,11 @@ public final class LambdaUtilities {
         /*
          * Suggestion: consider Optional.filter
          */
-        return emptyList();
+        final List<Optional<T>> list2 = new ArrayList<>();
+        list.forEach(t -> {
+            list2.add(Optional.ofNullable(pre.test(t) ? t : null));
+        });
+        return list2;
     }
 
     /**
@@ -83,7 +85,15 @@ public final class LambdaUtilities {
         /*
          * Suggestion: consider Map.merge
          */
-        return emptyMap();
+        final var map = new LinkedHashMap<R, Set<T>>();
+        list.forEach(t -> {
+            map.merge(op.apply(t), Set.of(t), (s1, s2) -> {
+                final var merged = new java.util.HashSet<T>(s1);
+                merged.addAll(s2);
+                return merged;
+            });
+        });
+        return map;
     }
 
     /**
@@ -104,7 +114,9 @@ public final class LambdaUtilities {
          *
          * Keep in mind that a map can be iterated through its forEach method
          */
-        return emptyMap();
+        final Map<K, V> m = new HashMap<>();
+        map.forEach((k, v) -> m.put(k, v.orElse(def.get())));
+        return m;
     }
 
     /**
